@@ -51,6 +51,10 @@ def proveedor_yfinance(symbol: str, interval: str) -> pd.DataFrame:
 PROVEEDOR = proveedor_yfinance
 
 
+TIINGO_MAX = 40                 # valores por pasada (plan gratuito: 50 peticiones/hora)
+_TIINGO = {"usadas": 0, "off": False}
+
+
 def proveedor_tiingo(symbol: str) -> pd.DataFrame:
     """Velas diarias de Tiingo (solo EE. UU.; plan gratuito con registro). Clave en la variable TIINGO_TOKEN.
 
@@ -63,6 +67,12 @@ def proveedor_tiingo(symbol: str) -> pd.DataFrame:
     token = os.environ.get("TIINGO_TOKEN", "").strip()
     if not token:
         raise RuntimeError("sin TIINGO_TOKEN")
+    # Plan gratuito: 50 peticiones/hora, 1.000/día y 500 valores distintos al mes.
+    # Se usa como mucho en TIINGO_MAX valores por pasada (los primeros de la lista) y,
+    # si avisa de límite (429), se deja de usar en el resto de la pasada (sin esperas).
+    if _TIINGO["off"] or _TIINGO["usadas"] >= TIINGO_MAX:
+        raise RuntimeError("sin TIINGO_TOKEN")
+    _TIINGO["usadas"] += 1
     url = f"https://api.tiingo.com/tiingo/daily/{symbol.lower()}/prices"
     ultimo = None
     for intento in range(3):
@@ -73,8 +83,13 @@ def proveedor_tiingo(symbol: str) -> pd.DataFrame:
                 if filas:
                     break
                 ultimo = RuntimeError("sin datos")
+            elif r.status_code in (401, 403, 429):
+                _TIINGO["off"] = True
+                raise RuntimeError(f"Tiingo desactivado en esta pasada (HTTP {r.status_code}: {r.text[:120]})")
             else:
                 ultimo = RuntimeError(f"HTTP {r.status_code}: {r.text[:120]}")
+        except RuntimeError:
+            raise
         except Exception as e:
             ultimo = e
         time.sleep(5 * (intento + 1))
