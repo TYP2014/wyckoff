@@ -767,7 +767,6 @@
       const [x1, y1, x2, y2] = finLinea(d, g, w), [u1, v1, u2, v2] = finLinea(d, { xa: g.xa, ya: g.yca, xb: g.xb, yb: g.ycb }, w);
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(u2, v2); ctx.lineTo(u1, v1); ctx.closePath();
       rellenar(ctx, d, 0.06);
-      ctx.setLineDash([]); ctx.lineWidth = Math.max(2, d.g || 2) + (sel ? 1 : 0);   // base y paralela siempre continuas: se ven
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(u1, v1); ctx.lineTo(u2, v2); ctx.stroke();
       ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.globalAlpha = 0.6;      // línea media del canal
@@ -886,7 +885,8 @@
         const cerca = gg => { const [x1, y1, x2, y2] = finLinea(d, gg, w), dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
           const u = L ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L)) : 0;
           return Math.hypot(x - (x1 + u * dx), y - (y1 + u * dy)); };
-        dist = Math.min(cerca(g), d.tipo === 'canal' ? cerca({ xa: g.xa, ya: g.yca, xb: g.xb, yb: g.ycb }) : Infinity);
+        dist = Math.min(cerca(g), d.tipo === 'canal' ? Math.min(cerca({ xa: g.xa, ya: g.yca, xb: g.xb, yb: g.ycb }),
+          cerca({ xa: g.xa, ya: (g.ya + g.yca) / 2, xb: g.xb, yb: (g.yb + g.ycb) / 2 })) : Infinity);   // base, paralela y línea media
         ok = dist <= T;
       } else if (d.tipo === 'fib') {
         const dx = g.xb - g.xa, dy = g.yb - g.ya, L = dx * dx + dy * dy;
