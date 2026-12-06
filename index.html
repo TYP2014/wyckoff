@@ -697,7 +697,7 @@
   const RELL = ['rect', 'elipse', 'canal'];      // con relleno
   function trazo(ctx, d, sel) {                  // grosor (1/2/4) y tipo de línea: s continua, p puntos, g guiones
     const g = d.g || 2; ctx.lineWidth = g + (sel ? 1 : 0); ctx.lineCap = 'butt';
-    if (d.e === 'p') { ctx.lineCap = 'round'; ctx.setLineDash([0.1, 2 * g + 3]); }
+    if (d.e === 'p') { ctx.lineWidth = Math.max(2, g) + (sel ? 1 : 0); ctx.lineCap = 'round'; ctx.setLineDash([0.1, 2 * Math.max(2, g) + 2]); }
     else if (d.e === 'g') ctx.setLineDash([6 + 3 * g, 4 + g]);
     else ctx.setLineDash([]);
   }
@@ -767,6 +767,7 @@
       const [x1, y1, x2, y2] = finLinea(d, g, w), [u1, v1, u2, v2] = finLinea(d, { xa: g.xa, ya: g.yca, xb: g.xb, yb: g.ycb }, w);
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(u2, v2); ctx.lineTo(u1, v1); ctx.closePath();
       rellenar(ctx, d, 0.06);
+      ctx.setLineDash([]); ctx.lineWidth = Math.max(2, d.g || 2) + (sel ? 1 : 0);   // base y paralela siempre continuas: se ven
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(u1, v1); ctx.lineTo(u2, v2); ctx.stroke();
       ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.globalAlpha = 0.6;      // línea media del canal
@@ -876,15 +877,17 @@
     const T = 7, w = chart.timeScale().width();
     const sel = dibs[st.sel], gs = sel && vis(sel) && sel.tipo !== 'horiz' && !FLECHAS.includes(sel.tipo) && (st.volInt || !sel.pn === !pn) && geo(sel);
     if (gs) for (const [parte, hx, hy] of tiradores(sel, gs)) if (Math.abs(x - hx) <= 9 && Math.abs(y - hy) <= 9) return { k: st.sel, parte };
+    let mejor = null, dmin = Infinity;
     for (let k = dibs.length - 1; k >= 0; k--) {
-      const d = dibs[k]; if (!vis(d) || (!st.volInt && !d.pn !== !pn)) continue; const g = geo(d); if (!g) continue; let ok = false;   // con el volumen integrado todo está en el mismo panel
+      const d = dibs[k]; if (!vis(d) || (!st.volInt && !d.pn !== !pn)) continue; const g = geo(d); if (!g) continue; let ok = false, dist = T;   // con el volumen integrado todo está en el mismo panel
       if (d.tipo === 'horiz') ok = Math.abs(y - g.y) <= T;
       else if (FLECHAS.includes(d.tipo)) { const s = d.tipo === 'fsube' ? 1 : -1; ok = Math.abs(x - g.xa) <= 9 && (y - g.ya) * s >= -4 && (y - g.ya) * s <= 26; }
       else if (d.tipo === 'linea' || d.tipo === 'canal') {
         const cerca = gg => { const [x1, y1, x2, y2] = finLinea(d, gg, w), dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy;
           const u = L ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L)) : 0;
-          return Math.hypot(x - (x1 + u * dx), y - (y1 + u * dy)) <= T; };
-        ok = cerca(g) || (d.tipo === 'canal' && cerca({ xa: g.xa, ya: g.yca, xb: g.xb, yb: g.ycb }));
+          return Math.hypot(x - (x1 + u * dx), y - (y1 + u * dy)); };
+        dist = Math.min(cerca(g), d.tipo === 'canal' ? cerca({ xa: g.xa, ya: g.yca, xb: g.xb, yb: g.ycb }) : Infinity);
+        ok = dist <= T;
       } else if (d.tipo === 'fib') {
         const dx = g.xb - g.xa, dy = g.yb - g.ya, L = dx * dx + dy * dy;
         const u = L ? Math.max(0, Math.min(1, ((x - g.xa) * dx + (y - g.ya) * dy) / L)) : 0;
@@ -899,9 +902,9 @@
         const r = Math.hypot((x - (g.xa + g.xb) / 2) / rx, (y - (g.ya + g.yb) / 2) / ry);
         ok = Math.abs(r - 1) * Math.min(rx, ry) <= T || (d.f && d.f !== 'no' && r < 1);
       }
-      if (ok) return { k, parte: 'mover' };
+      if (ok && dist < dmin) { dmin = dist; mejor = { k, parte: 'mover' }; }
     }
-    return null;
+    return mejor;
   }
 
   const NOMBRE = { fsube: 'Flecha ▲', fbaja: 'Flecha ▼', canal: 'Canal', linea: 'Línea', horiz: 'Horizontal', rect: 'Rectángulo', elipse: 'Elipse', fib: 'Fibonacci' };
