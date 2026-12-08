@@ -166,7 +166,8 @@
       <button data-e="s" title="Continua"><svg viewBox="0 0 26 12"><line x1="1" y1="6" x2="25" y2="6" stroke="#1c2330" stroke-width="2"/></svg></button>
       <button data-e="p" title="De puntos"><svg viewBox="0 0 26 12"><line x1="2" y1="6" x2="25" y2="6" stroke="#1c2330" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 5"/></svg></button>
       <button data-e="g" title="De guiones (rayas y cortes)"><svg viewBox="0 0 26 12"><line x1="1" y1="6" x2="25" y2="6" stroke="#1c2330" stroke-width="2" stroke-dasharray="6 4"/></svg></button>
-      <span class="et" style="margin-left:6px" title="Color del interior de rectángulos, elipses y canales">Relleno</span><span id="relleno"></span>
+      <span class="et" style="margin-left:6px" title="Fondo de rectángulos, elipses y canales: el cuadro tachado lo quita">Fondo</span><span id="relleno"></span>
+      <span id="editando" class="et" style="margin-left:8px;color:var(--accent);font-weight:600"></span>
     </div>
     <div class="grupo">
       <span class="et">Volumen</span>
@@ -896,11 +897,15 @@
       } else if (d.tipo === 'rect') {
         const xi = Math.min(g.xa, g.xb), xs = Math.max(g.xa, g.xb), yi = Math.min(g.ya, g.yb), ys = Math.max(g.ya, g.yb);
         const dentro = x >= xi - T && x <= xs + T && y >= yi - T && y <= ys + T;
-        ok = dentro && (d.f && d.f !== 'no' ? true : !(x > xi + T && x < xs - T && y > yi + T && y < ys - T));   // con relleno se coge también por dentro
+        const borde = !(x > xi + T && x < xs - T && y > yi + T && y < ys - T);
+        ok = dentro && (d.f !== 'no' || borde);            // con fondo (también el suave por defecto) se coge por dentro
+        if (ok && !borde) dist = T + 1;                     // por dentro cede ante una línea que esté encima
       } else {
         const rx = Math.max(1, Math.abs(g.xb - g.xa) / 2), ry = Math.max(1, Math.abs(g.yb - g.ya) / 2);
         const r = Math.hypot((x - (g.xa + g.xb) / 2) / rx, (y - (g.ya + g.yb) / 2) / ry);
-        ok = Math.abs(r - 1) * Math.min(rx, ry) <= T || (d.f && d.f !== 'no' && r < 1);
+        const enBorde = Math.abs(r - 1) * Math.min(rx, ry) <= T;
+        ok = enBorde || (d.f !== 'no' && r < 1);
+        if (ok && !enBorde) dist = T + 1;
       }
       if (ok && dist < dmin) { dmin = dist; mejor = { k, parte: 'mover' }; }
     }
@@ -938,7 +943,8 @@
   function pintarColores() {
     const sel = dibs[st.sel], c0 = sel ? sel.c : st.color, f0 = sel && RELL.includes(sel.tipo) ? (sel.f || null) : st.relleno;
     $('colores').innerHTML = COLORES.map(c => `<i data-c="${c}" class="${c === c0 ? 'on' : ''}" style="background:${c}" title="Color de la línea o del contorno"></i>`).join('');
-    $('relleno').innerHTML = `<i data-f="no" class="sin ${f0 === 'no' ? 'on' : ''}" title="Sin relleno"></i>` +
+    $('editando').textContent = sel ? `Editando: ${NOMBRE[sel.tipo] || sel.tipo} (color, fondo, grosor y línea se aplican a este dibujo)` : '';
+    $('relleno').innerHTML = `<i data-f="no" class="sin ${f0 === 'no' ? 'on' : ''}" title="Sin fondo"></i>` +
       COLORES.map(c => `<i data-f="${c}" class="${c === f0 ? 'on' : ''}" style="background:${c}55" title="Color del interior"></i>`).join('');
   }
   function pintarTrazo() {                       // botones de grosor y tipo de línea: los del dibujo seleccionado o los de por defecto
@@ -1057,11 +1063,11 @@
     const paneles = chart.panes(), b = barras(); let pn = fijo, r = null;
     if (pn == null) {
       for (let k = 0; k < Math.min(2, paneles.length); k++) {
-        const q = paneles[k].getHTMLElement().getBoundingClientRect();
+        const he = paneles[k].getHTMLElement(); if (!he) continue; const q = he.getBoundingClientRect();
         if (e.clientY >= q.top && e.clientY <= q.bottom) { pn = k; r = q; }
       }
       if (pn == null) return null;
-    } else { const kp = pn === 1 && st.volInt ? 0 : pn; if (!paneles[kp]) return null; r = paneles[kp].getHTMLElement().getBoundingClientRect(); }
+    } else { const kp = pn === 1 && st.volInt ? 0 : pn; const he = paneles[kp] && paneles[kp].getHTMLElement(); if (!he) return null; r = he.getBoundingClientRect(); }
     const x = e.clientX - r.left, w = chart.timeScale().width(); let y = e.clientY - r.top;
     if (fijo == null) { if (x < 0 || x > w) return null; } else y = Math.max(0, Math.min(r.height, y));
     if (flecha && fijo == null && st.volInt && pn === 0 && y > r.height * (1 - 0.6 * st.volTam)) pn = 1;   // flecha en la franja del volumen integrado
