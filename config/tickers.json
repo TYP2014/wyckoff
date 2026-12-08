@@ -82,6 +82,8 @@
   {"symbol": "ES", "yahoo": "ES=F", "nombre": "Mini S&P 500 (futuro)", "mercado": "Índice", "divisa": "USD", "indices": ["Índices", "S&P 500"], "tipo": "indice", "completo": true},
   {"symbol": "NQ", "yahoo": "NQ=F", "nombre": "Mini Nasdaq 100 (futuro)", "mercado": "Índice", "divisa": "USD", "indices": ["Índices"], "tipo": "indice", "completo": true},
   {"symbol": "YM", "yahoo": "YM=F", "nombre": "Mini Dow Jones (futuro)", "mercado": "Índice", "divisa": "USD", "indices": ["Índices"], "tipo": "indice", "completo": true},
+  {"symbol": "BTC", "yahoo": "BTC=F", "nombre": "Bitcoin (futuro CME)", "mercado": "Índice", "divisa": "USD", "indices": ["Índices"], "tipo": "indice", "completo": true},
+  {"symbol": "GC", "yahoo": "GC=F", "nombre": "Oro (futuro COMEX)", "mercado": "Índice", "divisa": "USD", "indices": ["Índices"], "tipo": "indice", "completo": true},
   {"symbol": "RTY", "yahoo": "RTY=F", "nombre": "Mini Russell 2000 (futuro)", "mercado": "Índice", "divisa": "USD", "indices": ["Índices"], "tipo": "indice", "completo": true},
   {"symbol": "IBEX35", "yahoo": "^IBEX", "nombre": "IBEX 35 (índice; sin futuro gratuito)", "mercado": "Índice", "divisa": "EUR", "indices": ["Índices"], "tipo": "indice", "completo": true},
   {"symbol": "STOXX50", "yahoo": "^STOXX50E", "nombre": "Euro Stoxx 50 (índice; sin futuro gratuito)", "mercado": "Índice", "divisa": "EUR", "indices": ["Índices"], "tipo": "indice", "completo": true},
