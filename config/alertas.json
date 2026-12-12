@@ -1,28 +1,122 @@
 [
-  {"symbol": "META", "desde": 663.4, "hasta": 665, "sentido": "sube", "alta": "2026-12-08",
-   "nota": "Rebote desde el shakeout del 20/11 (558,68) con volumen bajo hasta la trinchera 648-663 (antiguo soporte, ahora resistencia). Do de pecho = cierre por encima de 663,4 con velas amplias y volumen creciente; luego back sin volumen a 650-663. Techo semanal 686-711: poco recorrido"},
-  {"symbol": "META", "desde": 622, "hasta": 625, "sentido": "baja", "alta": "2026-12-08",
-   "nota": "Alternativa mejor: LPS en 622-630 (mínimos del 03-04/12) con volumen bajo y giro = entrada con stop bajo 605. Cierre por debajo de 622 = el rebote falla y vuelve hacia 559"},
-  {"symbol": "LYV", "desde": 187.9, "hasta": 189.3, "sentido": "baja", "alta": "2026-12-08",
-   "nota": "Reacumulación 165-189 (jul-nov), absorción 06/11 (2,8x), sacudida 20/11 y rotura con intención el 01/12 (SOS). El 07/12 máximo 193,93 pero cierra abajo: algo de oferta. Esperar el back (LPS) a 187,9-189,3 con volumen bajo y giro = entrada; stop bajo 182,4; objetivo ~213"},
-  {"symbol": "LYV", "desde": 182, "hasta": 182.4, "sentido": "baja", "alta": "2026-12-08",
-   "nota": "Cierre por debajo de 182,4 = la rotura falla (vuelve al rango)"},
-  {"symbol": "AOS", "desde": 67.9, "hasta": 69, "sentido": "sube", "alta": "2026-11-15",
-   "nota": "Posición abierta (26 títulos a 65,70). Base 54-68 tras tendencia bajista larga (directriz desde 81,87). Falló en 68,1 el 05/11 y en 68,25 el 04/12 (cierre abajo). Si rompe 68,3 con intención y volumen, la subida se confirma"},
-  {"symbol": "AOS", "desde": 62.9, "hasta": 63.4, "sentido": "baja", "alta": "2026-11-15",
-   "nota": "Posición abierta: cierre por debajo de 62,90 (pierde la trinchera y el mínimo del 18/11 en 62,66) = salir"},
-  {"symbol": "VRSN", "desde": 324, "hasta": 326, "sentido": "baja", "alta": "2026-12-08",
-   "nota": "Rompió el techo 324,7 el 01/12 con intención (cierre en máximos, 1,6x) y hizo máximo histórico 343,88. El 07/12 vuelve a 325,7 con cierre en mínimos: es el back a la zona rota. Entrada si aguanta 324-326 con volumen bajo y gira (cierre fuerte); stop bajo 316; cierre < 316 = falla"},
-  {"symbol": "VRSN", "desde": 344, "hasta": 345, "sentido": "sube", "alta": "2026-12-08",
-   "nota": "Nuevo máximo por encima de 343,88 con volumen = continuación"},
-  {"symbol": "MA", "desde": 682.2, "hasta": 684, "sentido": "sube", "alta": "2026-12-08",
-   "nota": "El 07/12 tocó 682,16 (máximo anterior 681,99) pero cerró en mínimos (9 %) con volumen 0,8x: rechazo, posible UT. Solo vale un cierre por encima de 684 con volumen; mejor entrada en el back sin volumen"},
-  {"symbol": "MA", "desde": 624, "hasta": 624.2, "sentido": "baja", "alta": "2026-11-28",
-   "nota": "Cierre por debajo del mínimo de la corrección (624,11) = el rebote falla"},
-  {"symbol": "DIS", "desde": 123.4, "hasta": 124.7, "sentido": "baja", "alta": "2026-11-28",
-   "nota": "SOS el 30/11 (2,5x, cierre en máximos). Vigilar el back a la zona perforada (123,4-124,7) con volumen bajo y giro; cierre por debajo de 123,4 = el back falla"},
-  {"symbol": "MCK", "desde": 1118, "hasta": 1121.5, "sentido": "sube", "alta": "2026-11-28",
-   "nota": "Spring el 01/12 en 1040,67 (cerró 1044,68, sin perder el mínimo 1042,86 en cierre) y test 02-03/12 en 1041 con menos volumen. Rotura del techo 1121,5 con volumen = continuación; mejor entrada en el back sin volumen"},
-  {"symbol": "MCK", "desde": 1040, "hasta": 1040.6, "sentido": "baja", "alta": "2026-12-08",
-   "nota": "Cierre por debajo del spring (1040,67) = invalida"}
+ {
+  "symbol": "META",
+  "desde": 663,
+  "hasta": 670,
+  "sentido": "baja",
+  "alta": "2026-12-12",
+  "nota": "META rompió 648-663 el 11/12 (vela amplia, cierre en máximos, 1,2x) y llegó al techo semanal 686-711. Back a 663-670 con poco volumen y giro = LPS; stop bajo 648"
+ },
+ {
+  "symbol": "META",
+  "desde": 711,
+  "hasta": 713,
+  "sentido": "sube",
+  "alta": "2026-12-12",
+  "nota": "Cierre por encima del techo semanal 711 con volumen = continuación; esperar su back"
+ },
+ {
+  "symbol": "META",
+  "desde": 647,
+  "hasta": 648,
+  "sentido": "baja",
+  "alta": "2026-12-12",
+  "nota": "Cierre por debajo de 648 = la rotura falla"
+ },
+ {
+  "symbol": "LYV",
+  "desde": 187.9,
+  "hasta": 189.3,
+  "sentido": "baja",
+  "alta": "2026-12-08",
+  "nota": "Reacumulación 165-189 (jul-nov), absorción 06/11 (2,8x), sacudida 20/11 y rotura con intención el 01/12 (SOS). El 07/12 máximo 193,93 pero cierra abajo: algo de oferta. Esperar el back (LPS) a 187,9-189,3 con volumen bajo y giro = entrada; stop bajo 182,4; objetivo ~213"
+ },
+ {
+  "symbol": "LYV",
+  "desde": 182,
+  "hasta": 182.4,
+  "sentido": "baja",
+  "alta": "2026-12-08",
+  "nota": "Cierre por debajo de 182,4 = la rotura falla (vuelve al rango)"
+ },
+ {
+  "symbol": "AOS",
+  "desde": 67.9,
+  "hasta": 69,
+  "sentido": "sube",
+  "alta": "2026-11-15",
+  "nota": "Posición abierta (26 títulos a 65,70). Base 54-68 tras tendencia bajista larga (directriz desde 81,87). Falló en 68,1 el 05/11 y en 68,25 el 04/12 (cierre abajo). Si rompe 68,3 con intención y volumen, la subida se confirma"
+ },
+ {
+  "symbol": "AOS",
+  "desde": 62.9,
+  "hasta": 63.4,
+  "sentido": "baja",
+  "alta": "2026-11-15",
+  "nota": "Posición abierta: cierre por debajo de 62,90 (pierde la trinchera y el mínimo del 18/11 en 62,66) = salir"
+ },
+ {
+  "symbol": "MA",
+  "desde": 682.2,
+  "hasta": 684,
+  "sentido": "sube",
+  "alta": "2026-12-08",
+  "nota": "El 07/12 tocó 682,16 (máximo anterior 681,99) pero cerró en mínimos (9 %) con volumen 0,8x: rechazo, posible UT. Solo vale un cierre por encima de 684 con volumen; mejor entrada en el back sin volumen"
+ },
+ {
+  "symbol": "MA",
+  "desde": 624,
+  "hasta": 624.2,
+  "sentido": "baja",
+  "alta": "2026-11-28",
+  "nota": "Cierre por debajo del mínimo de la corrección (624,11) = el rebote falla"
+ },
+ {
+  "symbol": "DIS",
+  "desde": 123.4,
+  "hasta": 124.7,
+  "sentido": "baja",
+  "alta": "2026-11-28",
+  "nota": "SOS el 30/11 (2,5x, cierre en máximos). Vigilar el back a la zona perforada (123,4-124,7) con volumen bajo y giro; cierre por debajo de 123,4 = el back falla"
+ },
+ {
+  "symbol": "MCK",
+  "desde": 1118,
+  "hasta": 1121.5,
+  "sentido": "sube",
+  "alta": "2026-11-28",
+  "nota": "Spring el 01/12 en 1040,67 (cerró 1044,68, sin perder el mínimo 1042,86 en cierre) y test 02-03/12 en 1041 con menos volumen. Rotura del techo 1121,5 con volumen = continuación; mejor entrada en el back sin volumen"
+ },
+ {
+  "symbol": "MCK",
+  "desde": 1040,
+  "hasta": 1040.6,
+  "sentido": "baja",
+  "alta": "2026-12-08",
+  "nota": "Cierre por debajo del spring (1040,67) = invalida"
+ },
+ {
+  "symbol": "ITX.MC",
+  "desde": 57.08,
+  "hasta": 57.74,
+  "sentido": "baja",
+  "alta": "2026-12-12",
+  "nota": "Inditex: tendencias M/S/D a favor y más fuerte que el IBEX. Test de la trinchera 57,08-57,74 (5 toques, defendida 4 veces) con poco volumen y giro = entrada; stop bajo 56,9; objetivo máximos 60,8 y más"
+ },
+ {
+  "symbol": "ITX.MC",
+  "desde": 60.8,
+  "hasta": 61.2,
+  "sentido": "sube",
+  "alta": "2026-12-12",
+  "nota": "Inditex: cierre por encima del máximo histórico 60,80 con volumen = rotura con intención; mejor entrada en el back sin volumen"
+ },
+ {
+  "symbol": "IDR.MC",
+  "desde": 65.18,
+  "hasta": 66.15,
+  "sentido": "baja",
+  "alta": "2026-12-12",
+  "nota": "Indra: la más fuerte (+21 vs índice en 6 meses). Spring 04/12 en 64,20 y subida a máximos 68,76. Back a 65,2-66,2 con poco volumen y giro = entrada; stop bajo 64,2"
+ }
 ]
