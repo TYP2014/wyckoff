@@ -27,6 +27,9 @@ jobs:
       - run: python scripts/update_data.py
         env:
           TIINGO_TOKEN: ${{ secrets.TIINGO_TOKEN }}
+      - name: Calidad del negocio (ROCE, deuda; como mucho una vez por semana)
+        if: always()
+        run: python scripts/calidad.py || true
       - name: Buscador Wyckoff (scan)
         if: always()
         run: python scripts/scan.py
