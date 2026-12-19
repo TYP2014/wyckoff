@@ -389,9 +389,12 @@
       if (x.volume >= 2 * vm && r <= 0.8 * rm) t = ['#e8890c', 'Absorción'];
       else if (sube && x.volume >= 2 * vm && r >= 1.2 * rm && cp >= 0.65) t = ['#1c2330', 'Compras'];
       else if (baja && x.volume >= 2 * vm && r >= 1.2 * rm && cp <= 0.35) t = ['#e0443e', 'Ventas'];
-      else if (sube && r <= 0.8 * rm && seco && cerca(x.high, A[i], false)) t = ['#2f6fe0', 'Sin demanda'];
-      else if (baja && r <= 0.8 * rm && seco && cerca(x.low, A[i], true)) t = ['#12967e', 'Sin oferta'];
-      if (t) M.push({ time: x.time, position: 'aboveBar', color: t[0], shape: 'arrowDown', size: 0.6, id: t[1] });
+      else if (sube && r <= 0.8 * rm && seco && cp <= 0.5 && cerca(x.high, A[i], false)) t = ['#2f6fe0', 'ND sin demanda'];
+      else if (baja && r <= 0.8 * rm && seco && cp >= 0.5 && cerca(x.low, A[i], true)) t = ['#12967e', 'NS sin oferta', 1];
+      // VSA (13/12/2026): ND con cierre en la mitad baja, NS con cierre en la mitad alta; NS se marca debajo de la vela con flecha arriba
+      if (t) M.push(t[2] ? { time: x.time, position: 'belowBar', color: t[0], shape: 'arrowUp', size: 0.8, text: 'NS', id: t[1] }
+                         : t[1].startsWith('ND') ? { time: x.time, position: 'aboveBar', color: t[0], shape: 'arrowDown', size: 0.8, text: 'ND', id: t[1] }
+                         : { time: x.time, position: 'aboveBar', color: t[0], shape: 'arrowDown', size: 0.6, id: t[1] });
     }
     return M;
   }

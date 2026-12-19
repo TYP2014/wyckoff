@@ -76,7 +76,7 @@
   <div id="idx"></div>
 
   <h2>Selección: los mejores escenarios según los cursos <small id="nSel"></small></h2>
-  <p class="exp">Cada valor pasa por los <b>5 pasos de Schroeder</b>: 1) a favor de la línea de menor resistencia (mensual, semanal y diario), 2) fuerza frente a su índice, 3) causa (rango o acumulación; trinchera defendida muchas veces), 4) sitio (en la trinchera de soporte, en el back o pegado a la resistencia que hay que romper) y 5) timing (spring con intención, rotura con intención, corrección sin volumen). ✓ = 2 puntos, ½ = 1. Las <b>trincheras</b> son zonas, no precios exactos: toques, veces defendida y volumen en los toques. Entradas: <b>agresiva</b> tras el spring, <b>conservadora</b> si rompe la trinchera de arriba, <b>60 min</b> para afinar con la resistencia intradía. ● = cumple lo que funcionó en la prueba histórica (2018-2026: rotura de trinchera fuerte +0,43R de media; spring con intención +0,26R). Siempre hay probabilidad de perder: el stop es parte de la entrada.</p>
+  <p class="exp">Cada valor pasa por los <b>5 pasos de Schroeder</b>: 1) a favor de la línea de menor resistencia (mensual, semanal y diario), 2) fuerza frente a su índice, 3) causa (rango o acumulación; trinchera defendida muchas veces), 4) sitio (en la trinchera de soporte, en el back o pegado a la resistencia que hay que romper) y 5) timing (spring con intención, rotura con intención, corrección sin volumen). ✓ = 2 puntos, ½ = 1. Las <b>trincheras</b> son zonas, no precios exactos: toques, veces defendida y volumen en los toques. Entradas: <b>no supply</b> (VSA: vela bajista estrecha y sin volumen en la trinchera), <b>agresiva</b> tras el spring, <b>conservadora</b> si rompe la trinchera de arriba; <b>60 min</b> solo para afinar (con su stop corto salió peor). ● = cumple lo que funcionó en la prueba histórica (2018-2026, 548 valores líquidos, costes incluidos: <b>no supply con B/R ≥ 1,5 +0,22R</b> de media; rotura de trinchera fuerte +0,11R; spring con intención +0,11R). Cada tarjeta lee también la <b>absorción y el do de pecho</b> (Enrique Díaz Valdecantos: primero la absorción en el soporte, después la rotura con intención) y las <b>trincheras semanales</b> de 5 años. Siempre hay probabilidad de perder: el stop es parte de la entrada.</p>
   <div class="rejilla" id="sel"></div>
 
   <h2>Posibles entradas: compra tras corrección <small id="nEnt"></small></h2>
@@ -85,7 +85,7 @@
   <p class="exp" style="margin-top:8px"><b>Plan por operación:</b> entrar con riesgo fijo (p. ej. 1 % del capital: nº de acciones = 1 % del capital ÷ (entrada − stop)); sin objetivo fijo: cuando gana 1,5 veces el riesgo, el stop sube a ganancia (+0,25 veces el riesgo) y desde ahí sigue al mínimo de las 20 últimas sesiones (sale cuando pierde la inercia). El botón «Compra ficticia» lo deja preparado. <b>Prueba histórica</b> (79 valores, 2016-2026, 282 señales, con huecos de apertura incluidos): gana el 44 % de las operaciones (ganancia media 2,5 veces el riesgo) y pierde el 56 % (pérdida media 1,2 veces el riesgo, por los huecos); resultado medio +0,5 veces el riesgo por operación, +0,2 sin contar las 3 mejores; duración media 21 sesiones; racha máxima de 8 pérdidas seguidas.</p>
 
   <h2>Cortos (CFD): distribución con señal de debilidad <small id="nCor"></small></h2>
-  <p class="exp">Solo valores líquidos (10 millones al día o más). Semanal bajista, o diario bajista/rango por debajo de la media de 200 sesiones. <b>SOW</b>: cierra por debajo del mínimo de 60 sesiones con volumen (1,3 veces o más). <b>LPSY</b>: rebote hacia la zona rota <b>sin volumen</b> (≤ 0,9 veces en las 3 últimas sesiones): es donde se vende. Si el precio recupera la zona rota más de un 2 %, sale de la lista (el SOW ha fallado). Se muestran los que tienen beneficio/riesgo de 1,5 o más. Objetivo prudente: el mínimo anterior más cercano, como mucho un 15 % por debajo. <b>Sin prueba histórica todavía</b>: confirma siempre en el gráfico.</p>
+  <p class="exp">Solo valores líquidos (10 millones al día o más). Semanal bajista, o diario bajista/rango por debajo de la media de 200 sesiones. <b>SOW</b>: cierra por debajo del mínimo de 60 sesiones con volumen (1,3 veces o más). <b>LPSY</b>: rebote hacia la zona rota <b>sin volumen</b> (≤ 0,9 veces en las 3 últimas sesiones): es donde se vende. Si el precio recupera la zona rota más de un 2 %, sale de la lista (el SOW ha fallado). Se muestran los que tienen beneficio/riesgo de 1,5 o más. Objetivo prudente: el mínimo anterior más cercano, como mucho un 15 % por debajo. <b>Dónde llega y cómo llega</b>: si el precio está encima de una trinchera semanal (5 años; las resistencias antiguas rotas cuentan como soporte), la venta pasa a «solo si la pierde con volumen»; y si en esa zona hay parada (volumen de 2 veces o más que cierra lejos de mínimos) o spring, el corto se descarta. <b>Sin prueba histórica todavía</b>: confirma siempre en el gráfico.</p>
   <div id="cor"></div>
 
   <h2>Patrones de Paco Gómez en soportes y resistencias <small id="nPat"></small></h2>
@@ -121,7 +121,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const nf = x => x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf = (x, d = 2) => x == null ? '–' : x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
   const cls = t => t === 'alcista' ? 'up' : t === 'bajista' ? 'down' : t === 'rango' ? 'flat' : '';
   const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '—';
   const MALOS = ['Upthrust', 'Señal de debilidad', 'Último punto de oferta'];
@@ -185,6 +185,15 @@
   }
   const IC = { si: '✓', medio: '½', no: '✗' }, PASOS = ['Menor resistencia', 'Fuerza', 'Causa', 'Sitio', 'Timing'];
   const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+  // Costes de Renta 4 (ida y vuelta) para que la ganancia no se la coma la comisión.
+  // España: 4 € por operación hasta 6.000 € + tasa del 0,2 % al comprar + canon de bolsa (~1,5 € por operación, estimado).
+  // EE. UU.: boleta real del 12/12/2026: 13,91 € de comisión + 10 € mínimo de cambio de divisa, por operación.
+  function costeRT(esp, imp) { return esp ? 2 * (4 + 1.5) + 0.002 * imp : 2 * (13.91 + 10); }
+  function costes(x, m) {
+    const esp = x.symbol.endsWith('.MC'), rg = (m.obj - m.entrada) / m.entrada, rp = (m.entrada - m.stop) / m.entrada;
+    const fila = imp => { const c = costeRT(esp, imp); return `<b>${nf(imp, 0)} €</b>: costes ${nf(c, 0)} € (${nf(c / imp * 100, 1)} %) · al objetivo <span class="up">+${nf(imp * rg - c, 0)} €</span> · al stop <span class="down">−${nf(imp * rp + c, 0)} €</span>`; };
+    return `<div style="font-size:14px;color:var(--dim);margin-top:4px">Con Renta 4, ida y vuelta: ${fila(3000)}<br>${fila(6000)}</div>`;
+  }
   function tarjetaSel(x) {
     const S = x.sel, m = S.mejor, u = encodeURIComponent(x.symbol);
     return `<div class="sel ${S.nota >= 9 ? 'top' : ''}">
@@ -195,6 +204,9 @@
       ${S.entradas.length ? `<table class="ent"><tr><th></th><th>Entrada</th><th>Stop</th><th>Objetivo</th><th>B/R</th></tr>${S.entradas.map(e =>
         `<tr class="${e.valida ? 'ok' : ''}" title="${e.nota} · objetivo: ${e.obj_txt}"><td>${e.valida ? '● ' : '○ '}${cap1(e.tipo)}</td><td class="n"><b>${nf(e.entrada)}</b></td>
          <td class="n down">${nf(e.stop)} <small>−${nf(e.riesgo_pct)} %</small></td><td class="n up">${nf(e.obj)}</td><td class="n">${nf(e.br)}</td></tr>`).join('')}</table>` : ''}
+      ${x.calidad && x.calidad.calidad ? `<div style="font-size:15px">Calidad del negocio: <b class="${x.calidad.calidad === 'alta' ? 'up' : x.calidad.calidad === 'baja' ? 'down' : ''}">${x.calidad.calidad}</b>
+        <span style="color:var(--dim)">(${x.calidad.financiera ? 'ROE ' + nf(x.calidad.roe, 1) + ' %' : 'ROCE ' + nf(x.calidad.roce, 1) + ' %' + (x.calidad.deuda_ebitda != null ? ' · deuda neta/EBITDA ' + nf(x.calidad.deuda_ebitda, 1) : '')})</span></div>` : ''}
+      ${m && m.valida ? costes(x, m) : ''}
       ${S.l60 ? `<div style="font-size:15px;color:var(--dim)">Volumen 60 min (2 últimas sesiones): <b class="${S.l60.tono === 'favor' ? 'up' : S.l60.tono === 'contra' ? 'down' : ''}">${S.l60.txt}</b></div>` : ''}
       <div style="margin-top:8px"><a class="btn" href="index.html?s=${u}&tf=1d">Diario</a> <a class="btn" href="index.html?s=${u}&tf=60m">60 min</a> <a class="btn" href="index.html?s=${u}&tf=30m">30 min</a>
         ${m ? `<a class="btn" href="cartera.html?s=${u}&sl=${m.stop}&nota=${encodeURIComponent(`${cap1(m.tipo)}: entrada ${nf(m.entrada)}, stop ${nf(m.stop)}, objetivo ${nf(m.obj)}`)}">Compra ficticia</a>` : ''}</div></div>`;
@@ -203,21 +215,21 @@
     if (!L.length) return '<div class="vacio">Ninguno con beneficio/riesgo suficiente hoy.</div>';
     return `<table><tr><th>Valor</th><th>Señal</th><th>Vender en</th><th>Stop</th><th>Objetivo</th><th>Beneficio/riesgo</th><th>Negociado/día</th></tr>` +
       L.map(x => { const k = x.corto, f = d => `${d.slice(8,10)}/${d.slice(5,7)}`; return `<tr><td><a href="index.html?s=${encodeURIComponent(x.symbol)}">${x.symbol}</a><br><span style="color:var(--dim);font-size:14px">${x.nombre}</span></td>
-      <td style="font-size:14px">${k.lpsy ? '<b class="down">LPSY ahora</b>: rebote sin volumen (' + nf(k.vol3) + '×)' : 'Esperar el rebote sin volumen a la zona rota'}<br>SOW ${f(k.sow.fecha)}: rompe ${nf(k.sow.nivel)} con ${nf(k.sow.vol)}×${k.ut ? `<br>UT ${f(k.ut.fecha)} en ${nf(k.ut.nivel)} (${nf(k.ut.vol)}×)` : ''}${x.candidata ? '<br><b>Ojo</b>: el buscador también ve un spring (señal contraria)' : ''}</td>
-      <td class="n">${k.lpsy ? 'ahora ~' + nf(x.cierre) : nf(k.zona * 0.97) + ' – ' + nf(k.zona)}</td>
+      <td style="font-size:14px">${k.espera_rotura ? `<b>Encima de soporte semanal ${nf(k.soporte_mayor.lo)}–${nf(k.soporte_mayor.hi)}</b> (${k.soporte_mayor.toques} toques): vender solo si lo pierde con volumen<br>` : ''}${k.lpsy && !k.espera_rotura ? '<b class="down">LPSY ahora</b>: rebote sin volumen (' + nf(k.vol3) + '×)' : k.espera_rotura ? '' : 'Esperar el rebote sin volumen a la zona rota'}<br>SOW ${f(k.sow.fecha)}: rompe ${nf(k.sow.nivel)} con ${nf(k.sow.vol)}×${k.ut ? `<br>UT ${f(k.ut.fecha)} en ${nf(k.ut.nivel)} (${nf(k.ut.vol)}×)` : ''}${x.candidata ? '<br><b>Ojo</b>: el buscador también ve un spring (señal contraria)' : ''}</td>
+      <td class="n">${k.espera_rotura ? 'bajo ' + nf(k.entrada) : k.lpsy ? 'ahora ~' + nf(x.cierre) : nf(k.zona * 0.97) + ' – ' + nf(k.zona)}</td>
       <td class="n">${nf(k.stop)}</td><td class="n">${nf(k.obj)}</td><td class="n"><b>${nf(k.br)}</b></td>
       <td class="n">${nf(k.liq)} M</td></tr>`; }).join('') + '</table>';
   }
   function pintar() {
     const D = datos.filter(x => mercado === 'Todos' || (x.indices || []).includes(mercado));
-    const sel = D.filter(x => x.sel && !x.sel.descartada && x.sel.nota >= 7)
+    const sel = D.filter(x => x.sel && !x.sel.descartada && x.sel.nota >= 7 && x.sel.mejor && x.sel.mejor.valida)
       .sort((a, b) => b.sel.nota - a.sel.nota || (b.sel.mejor && b.sel.mejor.valida) - (a.sel.mejor && a.sel.mejor.valida) || ((b.sel.mejor || {}).br || 0) - ((a.sel.mejor || {}).br || 0)).slice(0, 8);
     $('nSel').textContent = `(${sel.length})`;
-    $('sel').innerHTML = sel.map(tarjetaSel).join('') || '<div class="vacio">Ningún valor con 7/10 o más hoy.</div>';
+    $('sel').innerHTML = sel.map(tarjetaSel).join('') || '<div class="vacio">Ningún valor con 7/10 o más y una entrada válida hoy.</div>';
     const ent = D.filter(x => x.entrada).sort((a, b) => a.entrada.hace - b.entrada.hace || b.entrada.calidad - a.entrada.calidad);
     const vig = D.filter(x => x.vigilar).sort((a, b) => (b.vigilar.seca - a.vigilar.seca) || Math.abs(a.vigilar.retr - 50) - Math.abs(b.vigilar.retr - 50));
     $('nEnt').textContent = `(${ent.length})`; $('nVig').textContent = `(${vig.length})`;
-    const cor = D.filter(x => x.corto && x.corto.br >= 1.5).sort((a, b) => b.corto.lpsy - a.corto.lpsy || b.corto.br - a.corto.br);
+    const cor = D.filter(x => x.corto && !x.corto.descartado && x.corto.br >= 1.5).sort((a, b) => (a.corto.espera_rotura || 0) - (b.corto.espera_rotura || 0) || b.corto.lpsy - a.corto.lpsy || b.corto.br - a.corto.br);
     $('nCor').textContent = `(${cor.length})`; $('cor').innerHTML = tablaCortos(cor);
     const pat = D.filter(x => x.patron).sort((a, b) => a.patron.hace - b.patron.hace);
     $('nPat').textContent = `(${pat.length})`; $('pat').innerHTML = tablaPatron(pat);
