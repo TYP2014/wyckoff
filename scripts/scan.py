@@ -509,8 +509,35 @@ def corto(sym, x):
     entrada = min(c[-1], zona) if not lpsy else c[-1]
     obj = round(max(obj, entrada * 0.85), 4)   # objetivo prudente: como mucho un 15 % de caída (medio plazo)
     br = round((entrada - obj) / ((stop - entrada) or 1), 1)
-    return {"ut": ut, "sow": sow, "lpsy": lpsy, "vol3": round(v3, 1), "zona": zona, "stop": stop, "obj": obj, "br": br,
-            "liq": round(sum(c[i] * v[i] for i in range(n - 50, n)) / 50 / 1e6, 1)}
+    out = {"ut": ut, "sow": sow, "lpsy": lpsy, "vol3": round(v3, 1), "zona": zona, "stop": stop, "obj": obj, "br": br,
+           "liq": round(sum(c[i] * v[i] for i in range(n - 50, n)) / 50 / 1e6, 1)}
+
+    # Lección del usuario (29/11, WSM): dónde llega el precio y cómo llega. Si cae encima de una trinchera SEMANAL
+    # (resistencias antiguas que ahora son soporte incluidas), no se vende ahí: se espera a que la rompa con volumen.
+    ZM, Aw = seleccion.trincheras_mayores(sym)
+    sopM = None
+    if ZM:
+        cand = [z for z in ZM if z["lo"] - 0.3 * Aw <= c[-1] <= z["hi"] + 1.0 * Aw]
+        sopM = max(cand, key=lambda z: z["hi"]) if cand else None
+    if sopM:
+        out["soporte_mayor"] = {k: sopM[k] for k in ("lo", "hi", "toques", "defensas", "ult")}
+        # cómo llega: parada (volumen >= 2x que cierra en la mitad alta) o spring (perfora y recupera) en la zona
+        parada = None
+        for i in range(n - 15, n):
+            r = h[i] - l[i]
+            if l[i] <= sopM["hi"] + 0.3 * Aw and r > 0:
+                if v[i] >= 2 * vm(i) and (c[i] - l[i]) >= 0.5 * r:
+                    parada = f"parada el {t[i][8:10]}/{t[i][5:7]} ({v[i] / vm(i):.1f}× y cierre lejos de mínimos)"
+                if l[i] < sopM["lo"] and c[i] >= sopM["lo"] and min(l[i:]) >= l[i]:
+                    parada = f"spring el {t[i][8:10]}/{t[i][5:7]} en {l[i]:.2f} (perfora y recupera la zona)"
+        if parada:
+            out["descartado"] = parada
+        # la venta solo si pierde la zona: entrada bajo el soporte mayor, mismo stop
+        ent2 = round(sopM["lo"] * 0.995, 4)
+        bajos2 = [x for x in bajos if x < ent2 * 0.97]
+        obj2 = round(max(max(bajos2) if bajos2 else ent2 * 0.85, ent2 * 0.85), 4)
+        out.update(espera_rotura=True, entrada=ent2, obj=obj2, br=round((ent2 - obj2) / ((stop - ent2) or 1), 1))
+    return out
 
 
 def main():
@@ -537,6 +564,14 @@ def main():
             errores += 1
             print(f"ERROR scan {info['symbol']}: {e}", file=sys.stderr)
     out.sort(key=lambda x: (-x["candidata"], -x["puntos"], x["symbol"]))
+    # calidad del negocio (scripts/calidad.py): «el fundamental decide qué; Wyckoff decide cuándo»
+    try:
+        CAL = json.loads((DATA / "calidad.json").read_text()).get("valores", {})
+    except Exception:  # noqa: BLE001
+        CAL = {}
+    for x in out:
+        if x.get("symbol") in CAL:
+            x["calidad"] = CAL[x["symbol"]]
     doc = {"generado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "valores": out, "alertas": alertas_precio()}
     (DATA / "scan.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
     cand = [x["symbol"] for x in out if x["candidata"]]

@@ -108,6 +108,61 @@ def spring_en_zona(d, a, z, dias=10):
     return None
 
 
+def trincheras_mayores(sym):
+    """Trincheras de la temporalidad SEMANAL de los últimos ~5 años (resistencias antiguas que ahora son soporte
+    incluidas). Lección del usuario (29/11, WSM y ACS): mirar siempre dónde llega el precio y cómo llega."""
+    import scan as S
+    w = S.cargar(sym, "1wk")
+    if not w or w["n"] < 60:
+        return [], 0
+    aw = S.atr(w)
+    Z = [z for z in trincheras(w, aw, ventana=260, k=3, tol=0.6) if z["toques"] >= 3]
+    return Z, aw[-1]
+
+
+def mayores_cerca(Z, Aw, precio):
+    """La trinchera semanal más cercana por debajo (o en la que está el precio) y por encima."""
+    deb = [z for z in Z if z["lo"] - 0.3 * Aw <= precio]
+    sop = max(deb, key=lambda z: z["hi"]) if deb else None
+    enc = [z for z in Z if z["lo"] > precio and z is not sop]
+    return sop, (min(enc, key=lambda z: z["lo"]) if enc else None)
+
+
+def absorcion_previa(d, a, zonas, desde=60):
+    """Absorción (Enrique Díaz Valdecantos, 01/12/2026): en un soporte, vela con volumen muy alto (>= 2x su media)
+    y poco desplazamiento: cierra en la mitad alta, lejos de mínimos. Devuelve la de MÁS volumen de las últimas
+    `desde` sesiones (el mayor esfuerzo)."""
+    n, h, l, c, v = d["n"], d["h"], d["l"], d["c"], d["v"]
+    mejor = None
+    for j in range(n - 1, max(1, n - desde), -1):
+        r = h[j] - l[j]
+        if r > 0 and v[j] >= 2 * (_vm(v, j) or 1) and (c[j] - l[j]) >= 0.5 * r and \
+                any(z["lo"] - 0.5 * a[j] <= l[j] <= z["hi"] + 0.5 * a[j] for z in zonas):
+            seco = sum(v[j + 1:]) / max(1, n - j - 1) < (_vm(v, j) or 1) if j < n - 1 else None
+            x = {"i": j, "fecha": d["t"][j], "vol": round(v[j] / (_vm(v, j) or 1), 1), "min": round(l[j], 2), "seco": seco}
+            if not mejor or x["vol"] > mejor["vol"]:
+                mejor = x
+    return mejor
+
+
+def no_supply(d, a, zonas, dias=3):
+    """VSA (Tom Williams), lámina del usuario 13/12/2026: vela «no supply» en un soporte.
+    Vela bajista de rango estrecho (< 0,7 ATR), volumen menor que el de las dos anteriores y cierre en la mitad alta,
+    con el mínimo dentro de una trinchera fuerte. Prueba 2018-2026 (548 valores, costes incl.): +0,13R de media
+    (n=902) frente a +0,02R de cualquier toque de la trinchera; con B/R >= 1,5: +0,22R (n=571)."""
+    n, h, l, c, v = d["n"], d["h"], d["l"], d["c"], d["v"]
+    for i in range(n - 1, max(2, n - 1 - dias), -1):
+        r = h[i] - l[i]
+        if r <= 0 or not (c[i] < c[i - 1] and r < 0.7 * a[i] and v[i] < min(v[i - 1], v[i - 2]) and (c[i] - l[i]) >= 0.5 * r):
+            continue
+        zs = [z for z in zonas if z["lo"] - 0.3 * a[i] <= l[i] <= z["hi"] + 0.5 * a[i] and c[i] >= z["lo"] - 0.1 * a[i]]
+        if zs and min(l[i:]) >= l[i] - 0.3 * a[i]:
+            z = max(zs, key=lambda z: z["hi"])
+            return {"i": i, "fecha": d["t"][i], "min": round(l[i], 2), "max": round(h[i], 2), "zona": z,
+                    "vol": round(v[i] / (_vm(v, i) or 1), 1)}
+    return None
+
+
 def rotura(d, a, z, dias=5):
     """Cierre por encima de la trinchera de resistencia con intención: rango >= 1 ATR, cierre en el tercio
     alto y volumen >= 1,3 veces la media. Hoy no ha vuelto a meterse por debajo de la zona."""
@@ -244,12 +299,16 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
             rot["zona"] = z
             break
     stop_swing = min(l[-10:]) - 0.3 * A
+    ZM, Aw = trincheras_mayores(sym) if sym else ([], 0)
+    sop_M, res_M = mayores_cerca(ZM, Aw, cierre) if ZM else (None, None)
 
     def objetivo(entrada):
         sig = [z for z in Z if z["lo"] > entrada + 0.5 * A and z["toques"] >= 3]
+        if res_M and res_M["lo"] > entrada + 0.5 * A:      # la resistencia semanal también para el objetivo
+            sig.append(dict(res_M, semanal=True))
         if sig:
             z = min(sig, key=lambda z: z["lo"])
-            return z["lo"], f"siguiente trinchera {fm(z['lo'])}-{fm(z['hi'])}"
+            return z["lo"], f"siguiente trinchera{' semanal' if z.get('semanal') else ''} {fm(z['lo'])}-{fm(z['hi'])}"
         if rango:
             return entrada + rango["alto"], "altura del rango (causa → efecto)"
         return max(h[-260:]), "máximo de un año"
@@ -263,6 +322,13 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
                           "obj_txt": que, "br": round(br, 2), "riesgo_pct": round((entrada - stop) / entrada * 100, 1), "nota": nota,
                           "valida": bool(valida and br >= 1.5)})
 
+    ns = no_supply(d, a, [z for z in Z if z["fuertes"]])
+    if ns:
+        z = ns["zona"]
+        escenario.append(f"No supply el {fe(ns['fecha'])} en la trinchera {fm(z['lo'])}-{fm(z['hi'])}: vela bajista estrecha, "
+                         f"volumen menor que las dos anteriores ({fm(ns['vol'], 1)}×) y cierre en la mitad alta: no hay vendedores. "
+                         f"Compra si supera {fm(ns['max'])}; stop bajo {fm(ns['min'] - 0.3 * A)}")
+        anotar("no supply", max(cierre, ns["max"]), ns["min"] - 0.3 * A, "VSA: sin vendedores en el soporte (prueba 2018-2026: +0,22R con B/R ≥ 1,5)")
     if sp:
         t = f"Spring el {fe(sp['fecha'])} en {fm(sp['min'])} (volumen {fm(sp['vol'], 1)}×) que recupera la trinchera"
         if sp["test"]:
@@ -297,7 +363,7 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
             stop = (z60["sop"]["lo"] - 0.3 * A60) if z60["sop"] else entrada - A
             escenario.append(f"En 60 min: resistencia {fm(zr['lo'])}-{fm(zr['hi'])} ({zr['toques']} toques)"
                              + (f", soporte {fm(z60['sop']['lo'])}-{fm(z60['sop']['hi'])} ({z60['sop']['toques']} toques)" if z60["sop"] else ""))
-            anotar("60 min", entrada, stop, f"Rotura de la resistencia de 60 min: compra si supera {fm(entrada)} con volumen en 60 min")
+            anotar("60 min", entrada, stop, f"Solo para afinar: rotura de la resistencia de 60 min ({fm(entrada)}). La prueba del 23/11 dio peor resultado con este stop corto: usa el stop diario", False)
     if r.get("entrada"):
         e = r["entrada"]
         anotar("corrección", e["entrada"], e["stop"], f"Corrección del {fm(e['retr'])} % sin volumen")
@@ -305,10 +371,38 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
         e = r["patron"]
         anotar("patrón", e["entrada"], e["stop"], e["tipo"])
 
+    # lectura de Enrique: primero la absorción, después el do de pecho (intención que rompe la resistencia)
+    abso = absorcion_previa(d, a, [z for z in Z if z["fuertes"]] + ([sop_M] if sop_M else []))
+    ddp = None
+    if abso:
+        t = f"Absorción el {fe(abso['fecha'])}: volumen {fm(abso['vol'], 1)}× que no consigue bajar el precio (cierra lejos de mínimos)"
+        if abso["seco"]:
+            t += "; después el volumen se seca"
+        if rot and rot["i"] > abso["i"]:
+            ddp = rot
+            t += f". Do de pecho el {fe(rot['fecha'])}: rompe {fm(rot['zona']['lo'])}-{fm(rot['zona']['hi'])} con intención; falta el back-up con poco volumen"
+        else:
+            arriba = [z for z in (res_f, res_c, res_M) if z and z["lo"] > cierre]   # la resistencia que queda POR ENCIMA del precio
+            obj_r = min(arriba, key=lambda z: z["lo"]) if arriba else None
+            t += (f". Falta el do de pecho: romper {fm(obj_r['lo'])}-{fm(obj_r['hi'])} con velas amplias, cierre en máximos y volumen creciente"
+                  if obj_r else ". Falta el do de pecho (rotura con intención)")
+            t += " — entrar antes es asumir riesgo extra"
+        escenario.insert(0, t)
+    if sop_M or res_M:
+        partes = []
+        if sop_M:
+            partes.append(f"soporte {fm(sop_M['lo'])}-{fm(sop_M['hi'])} ({sop_M['toques']} toques, último {fe(sop_M['ult'])})")
+        if res_M:
+            partes.append(f"resistencia {fm(res_M['lo'])}-{fm(res_M['hi'])} ({res_M['toques']} toques, último {fe(res_M['ult'])})")
+        escenario.append("Trincheras semanales (5 años): " + "; ".join(partes))
+
     # 4. sitio
     en_sop = sop_f and sop_f["lo"] - 0.5 * A <= cierre <= sop_f["hi"] + 1.5 * A
+    techo_M = res_M and res_M["lo"] - cierre <= A and not rot
     fib = r.get("fib")
-    if en_sop:
+    if techo_M:
+        pasos.append((MEDIO, f"Pegado a la resistencia semanal {fm(res_M['lo'])}-{fm(res_M['hi'])}: poco recorrido hasta que la rompa"))
+    elif en_sop:
         pasos.append((OK, f"En la trinchera de soporte {fm(sop_f['lo'])}-{fm(sop_f['hi'])}"))
     elif rot:
         pasos.append((OK, f"En el back de la resistencia rota {fm(rot['zona']['lo'])}-{fm(rot['zona']['hi'])}"))
@@ -320,7 +414,7 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
         pasos.append((NO, "En tierra de nadie: lejos de soportes y resistencias importantes"))
 
     # 5. timing
-    activos = [e for e in entradas_ if e["tipo"] in ("agresiva", "back", "corrección", "patrón")]
+    activos = [e for e in entradas_ if e["tipo"] in ("agresiva", "back", "corrección", "patrón", "no supply")]
     buenos = [e for e in activos if e["valida"]]
     if buenos:
         pasos.append((OK, "Gatillo activo: " + ", ".join(f"{e['tipo']} (B/R {fm(e['br'], 1)})" for e in buenos)))
@@ -339,4 +433,6 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
             "zonas": sorted(Z, key=lambda z: -z["hi"]),
             "soporte": sop_f or sop_c, "resistencia": res_f or res_c,
             "escenario": escenario, "entradas": entradas_, "mejor": mejor, "l60": l60, "z60": z60,
+            "absorcion": abso, "do_de_pecho": bool(ddp), "mayor_sop": sop_M, "mayor_res": res_M,
+            "no_supply": ns and {k: ns[k] for k in ("fecha", "min", "max", "vol")},
             "descartada": bool(dist) or pasos[0][0] == NO}
