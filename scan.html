@@ -79,6 +79,10 @@
   <p class="exp">Cada valor pasa por los <b>5 pasos de Schroeder</b>: 1) a favor de la línea de menor resistencia (mensual, semanal y diario), 2) fuerza frente a su índice, 3) causa (rango o acumulación; trinchera defendida muchas veces), 4) sitio (en la trinchera de soporte, en el back o pegado a la resistencia que hay que romper) y 5) timing (spring con intención, rotura con intención, corrección sin volumen). ✓ = 2 puntos, ½ = 1. Las <b>trincheras</b> son zonas, no precios exactos: toques, veces defendida y volumen en los toques. Entradas: <b>rotura B</b> (la entrada favorita de Paco Gómez: volumen fuerte en mínimos, primer tramo, corrección A-B-C con menos volumen y compra al romper el B), <b>no supply</b> (VSA: vela bajista estrecha y sin volumen en la trinchera), <b>agresiva</b> tras el spring, <b>conservadora</b> si rompe la trinchera de arriba; <b>60 min</b> solo para afinar (con su stop corto salió peor). ● = cumple lo que funcionó en la prueba histórica (2018-2026, 548 valores líquidos, costes incluidos: <b>rotura B con stop ≤ 2,5 ATR +0,27R</b> de media en 1.109 casos, sin ventaja en España; <b>no supply con B/R ≥ 1,5 +0,22R</b>; rotura de trinchera fuerte +0,11R; spring con intención +0,11R). Cada tarjeta lee también la <b>absorción y el do de pecho</b> (Enrique Díaz Valdecantos: primero la absorción en el soporte, después la rotura con intención) y las <b>trincheras semanales</b> de 5 años. Siempre hay probabilidad de perder: el stop es parte de la entrada.</p>
   <div class="rejilla" id="sel"></div>
 
+  <h2>Rotura del B: la entrada de Paco Gómez <small id="nRB"></small></h2>
+  <p class="exp">Volumen fuerte o constante cerca de mínimos, primer tramo al alza, corrección A-B-C que vuelve a la zona <b>con menos volumen</b>, y compra cuando <b>cierra por encima del B</b> (el máximo de la corrección). Stop bajo el mínimo de la corrección (C). <b>Activa</b> = ha cerrado por encima del B en las 3 últimas sesiones; <b>pendiente</b> = falta ese cierre (se muestran las que están a menos del 3 %). ● = válida: stop a 2,5 ATR o menos y B/R ≥ 1,5. Prueba 2018-2026: +0,27R por operación en 1.109 casos de EE. UU. y España juntos; <b>en España no dio ventaja</b> (+0,04R), por eso allí nunca sale como válida. Solo con mensual y semanal alcistas.</p>
+  <div id="rb"></div>
+
   <h2>Posibles entradas: compra tras corrección <small id="nEnt"></small></h2>
   <p class="exp">Tendencia alcista en semanal y diario; el precio corrige entre el 38,2 % y el 70 % del último impulso <b>sin volumen</b> (el impulso sí lo tuvo) y deja de hacer mínimos («se queda sin presión bajista»). Señales de hoy y de las 4 sesiones anteriores que siguen vivas.</p>
   <div id="ent"></div>
@@ -170,6 +174,18 @@
       <td class="n">${nf(g.z618)} – ${nf(g.z382)}</td>
       <td class="n">${g.vol_cor == null ? '—' : nf(g.vol_cor) + '× la media'}<br>${g.seca ? '<span class="up">volumen seco</span>' : (g.vol_imp != null && g.vol_imp <= g.vol_cor ? '<span class="flat">el impulso tuvo menos volumen</span>' : '<span class="flat">con volumen</span>')}</td></tr>`; }).join('') + '</table>';
   }
+  function tablaRB(L) {
+    if (!L.length) return '<div class="vacio">Ninguna hoy</div>';
+    return `<table><tr><th>Valor</th><th>Estado</th><th>Nota</th><th>B (orden)</th><th>Stop</th><th>Objetivo</th><th>B/R</th><th></th></tr>` +
+      L.map(x => { const r = x.sel.rotura_b, e = x.sel.entradas.find(e => e.tipo.startsWith('rotura B')) || {}; const act = r.estado === 'activa';
+      return `<tr class="${e.valida ? 'ok' : ''}"><td>${e.valida ? '● ' : '○ '}<a href="index.html?s=${encodeURIComponent(x.symbol)}&tf=1d">${x.symbol}</a><br><span style="color:var(--dim);font-size:14px">${x.nombre}</span></td>
+      <td class="n">${act ? '<b class="up">ACTIVA</b>' : 'pendiente'}<br><span style="font-size:14px">C ${nf(r.C)} (${r.fecha_C.slice(8,10)}/${r.fecha_C.slice(5,7)})</span></td>
+      <td class="n">${x.sel.nota}/10</td>
+      <td class="n"><b>${nf(r.B)}</b><br><span style="font-size:14px">${act ? 'hoy ' + nf(x.cierre) : 'a ' + nf((r.B / x.cierre - 1) * 100, 1) + ' %'}</span></td>
+      <td class="n down">${nf(r.stop)}<br><span style="font-size:14px">${e.riesgo_pct != null ? '−' + nf(e.riesgo_pct, 1) + ' %' : ''}</span></td>
+      <td class="n up">${nf(e.obj)}</td><td class="n">${nf(e.br, 1)}</td>
+      <td>${e.entrada ? `<a class="btn" href="cartera.html?s=${encodeURIComponent(x.symbol)}&sl=${e.stop}&nota=${encodeURIComponent(`Rotura B (Paco): entrada ${nf(e.entrada)}, stop ${nf(e.stop)}, objetivo ${nf(e.obj)}`)}">Compra ficticia</a>` : ''}</td></tr>`; }).join('') + '</table>';
+  }
   function tablaPatron(L) {
     if (!L.length) return '<div class="vacio">Ninguno. Salen pocos: en la prueba histórica, unos 34 al año entre los dos patrones con estos 79 valores.</div>';
     return `<table><tr><th>Valor</th><th>Señal</th><th>Nivel</th><th>Suceso (engaño o rotura)</th><th>Vuelta / test</th><th>Entrada</th><th>Stop</th><th>Objetivo 1</th><th></th></tr>` +
@@ -232,6 +248,10 @@
     const cor = D.filter(x => x.corto && !x.corto.descartado && x.corto.br >= 1.5).sort((a, b) => (a.corto.espera_rotura || 0) - (b.corto.espera_rotura || 0) || b.corto.lpsy - a.corto.lpsy || b.corto.br - a.corto.br);
     $('nCor').textContent = `(${cor.length})`; $('cor').innerHTML = tablaCortos(cor);
     const pat = D.filter(x => x.patron).sort((a, b) => a.patron.hace - b.patron.hace);
+    const rb = D.filter(x => x.sel && x.sel.rotura_b && !x.sel.descartada && x.tendM === 'alcista' && x.tendS === 'alcista'
+      && (x.sel.rotura_b.estado === 'activa' || (x.sel.rotura_b.B - x.cierre) / x.cierre <= 0.03))
+      .sort((a, b) => (b.sel.rotura_b.estado === 'activa') - (a.sel.rotura_b.estado === 'activa') || (a.sel.rotura_b.B / a.cierre) - (b.sel.rotura_b.B / b.cierre));
+    $('nRB').textContent = `(${rb.length})`; $('rb').innerHTML = tablaRB(rb);
     $('nPat').textContent = `(${pat.length})`; $('pat').innerHTML = tablaPatron(pat);
     $('ent').innerHTML = tablaEntradas(ent); $('vig').innerHTML = tablaVigilar(vig);
     const cand = D.filter(x => x.candidata), desc = D.filter(x => x.descartada);
