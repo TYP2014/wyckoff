@@ -163,6 +163,61 @@ def no_supply(d, a, zonas, dias=3):
     return None
 
 
+def rotura_b(d, a):
+    """Entrada favorita de Paco Gómez (curso Barcelona 2013): volumen fuerte cerca de un mínimo -> primer tramo al alza (A)
+    -> corrección A-B-C que vuelve a la zona con menos volumen -> compra al romper el «B horizontal».
+    Prueba 2018-2026 (scripts/prueba_paco.py): +0,27R con stop <= 2,5 ATR (n=1109, EE. UU. +0,29R; España sin ventaja).
+    Devuelve el montaje (activo si rompió B en las últimas 3 sesiones, pendiente si aún no) o None."""
+    n, h, l, c, v = d["n"], d["h"], d["l"], d["c"], d["v"]
+    i = n - 1
+    if n < 120:
+        return None
+    vm = [_vm(v, j) for j in range(n)]
+    for desde in range(0, 3):                     # ¿rompió B hoy, ayer o anteayer? (o pendiente con desde=0)
+        e = i - desde
+        A = a[e]
+        k = None
+        for j in range(e - 60, e - 5):
+            m = vm[j]
+            if not m:
+                continue
+            fuerte = v[j] >= 2 * m
+            grupo = sum(1 for t in range(max(0, j - 4), j + 1) if vm[t] and v[t] >= 1.5 * vm[t]) >= 3
+            if (fuerte or grupo) and min(l[max(0, j - 4):j + 1]) <= min(l[max(0, j - 30):j + 1]) + 0.5 * a[j]:
+                k = j
+        if k is None:
+            continue
+        zlo = min(l[max(0, k - 4):k + 1])
+        pA = max(range(k + 1, e), key=lambda j: h[j], default=None)
+        if pA is None or h[pA] - zlo < 2 * A or pA >= e - 2:
+            continue
+        pC = min(range(pA + 1, e + (1 if desde == 0 else 0)), key=lambda j: l[j])
+        lC, hA = l[pC], h[pA]
+        if lC < zlo - 0.3 * A or lC > hA - 0.382 * (hA - zlo) or e - pC > 10:
+            continue
+        volA = sum(v[k + 1:pA + 1]) / max(1, pA - k)
+        volC = sum(v[pA + 1:pC + 1]) / max(1, pC - pA)
+        if volC >= volA:
+            continue
+        segB = range(pA + 1, pC) if pC - pA >= 2 else range(max(pA + 1, pC - 3), pC + 1)
+        B = max((h[j] for j in segB), default=None)
+        if B is None or B >= hA:
+            continue
+        rota = [j for j in range(pC, i + 1) if c[j] > B]
+        rel = [(v[t] / vm[t], t) for t in range(max(0, k - 4), k + 1) if vm[t]]
+        vmax, kmax = max(rel)
+        grupo_k = sum(1 for r_, _ in rel if r_ >= 1.5) >= 3
+        base = {"k": k, "fecha_vol": d["t"][kmax], "vol": round(vmax, 1), "grupo": grupo_k, "zlo": zlo, "A": hA, "C": lC,
+                "fecha_C": d["t"][pC], "B": B, "stop": lC - 0.3 * A, "atr": A}
+        if rota:
+            if rota[0] == e and desde <= 2:
+                return dict(base, estado="activa", hace=desde, fecha=d["t"][e])
+            continue
+        if desde == 0 and i - pC <= 10:
+            return dict(base, estado="pendiente", hace=None, fecha=None)
+    return None
+
+
 def rotura(d, a, z, dias=5):
     """Cierre por encima de la trinchera de resistencia con intención: rango >= 1 ATR, cierre en el tercio
     alto y volumen >= 1,3 veces la media. Hoy no ha vuelto a meterse por debajo de la zona."""
@@ -329,6 +384,23 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
                          f"volumen menor que las dos anteriores ({fm(ns['vol'], 1)}×) y cierre en la mitad alta: no hay vendedores. "
                          f"Compra si supera {fm(ns['max'])}; stop bajo {fm(ns['min'] - 0.3 * A)}")
         anotar("no supply", max(cierre, ns["max"]), ns["min"] - 0.3 * A, "VSA: sin vendedores en el soporte (prueba 2018-2026: +0,22R con B/R ≥ 1,5)")
+    rb = rotura_b(d, a)
+    if rb:
+        es_mc = bool(sym and sym.endswith(".MC"))
+        riesgo_atr = (max(cierre, rb["B"]) - rb["stop"]) / A if A else 9
+        base_t = ((f"Volumen constante (varias velas, hasta {fm(rb['vol'], 1)}× el {fe(rb['fecha_vol'])})" if rb["grupo"]
+                   else f"Volumen fuerte el {fe(rb['fecha_vol'])} ({fm(rb['vol'], 1)}×)")
+                  + f" cerca de mínimos, primer tramo hasta {fm(rb['A'])} "
+                  f"y corrección hasta {fm(rb['C'])} ({fe(rb['fecha_C'])}) con menos volumen")
+        nota_b = "Entrada de Paco Gómez: rotura del B horizontal tras la corrección A-B-C (prueba 2018-2026: +0,27R con stop ≤ 2,5 ATR"
+        nota_b += "; en España no dio ventaja)" if es_mc else ")"
+        valida_b = riesgo_atr <= 2.5 and not es_mc
+        if rb["estado"] == "activa":
+            escenario.append(base_t + f"; el {fe(rb['fecha'])} cierra por encima del B ({fm(rb['B'])}): entrada de Paco Gómez")
+            anotar("rotura B", cierre, rb["stop"], nota_b, valida_b and cierre <= rb["B"] + A)
+        else:
+            escenario.append(base_t + f"; falta cerrar por encima del B ({fm(rb['B'])}) para la entrada de Paco Gómez")
+            anotar("rotura B pendiente", rb["B"] + 0.05 * A, rb["stop"], "Orden si cierra por encima del B. " + nota_b, False)
     if sp:
         t = f"Spring el {fe(sp['fecha'])} en {fm(sp['min'])} (volumen {fm(sp['vol'], 1)}×) que recupera la trinchera"
         if sp["test"]:
@@ -414,13 +486,13 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
         pasos.append((NO, "En tierra de nadie: lejos de soportes y resistencias importantes"))
 
     # 5. timing
-    activos = [e for e in entradas_ if e["tipo"] in ("agresiva", "back", "corrección", "patrón", "no supply")]
+    activos = [e for e in entradas_ if e["tipo"] in ("agresiva", "back", "corrección", "patrón", "no supply", "rotura B")]
     buenos = [e for e in activos if e["valida"]]
     if buenos:
         pasos.append((OK, "Gatillo activo: " + ", ".join(f"{e['tipo']} (B/R {fm(e['br'], 1)})" for e in buenos)))
     elif activos:
         pasos.append((MEDIO, "Gatillo activo pero flojo: poco recorrido hasta la siguiente trinchera (B/R < 1,5) o recuperación sin intención"))
-    elif any(e["tipo"] in ("conservadora", "60 min") for e in entradas_):
+    elif any(e["tipo"] in ("conservadora", "60 min", "rotura B pendiente") for e in entradas_):
         pasos.append((MEDIO, "Pendiente: falta la rotura con intención"))
     else:
         pasos.append((NO, "Sin gatillo de entrada todavía"))
@@ -435,4 +507,5 @@ def evaluar(d, a, r, ev, rango, bench, sym=None, intradia=True):
             "escenario": escenario, "entradas": entradas_, "mejor": mejor, "l60": l60, "z60": z60,
             "absorcion": abso, "do_de_pecho": bool(ddp), "mayor_sop": sop_M, "mayor_res": res_M,
             "no_supply": ns and {k: ns[k] for k in ("fecha", "min", "max", "vol")},
+            "rotura_b": rb and {k: rb[k] for k in ("estado", "B", "C", "A", "stop", "fecha_vol", "fecha_C")},
             "descartada": bool(dist) or pasos[0][0] == NO}
