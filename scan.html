@@ -250,7 +250,8 @@
     const pat = D.filter(x => x.patron).sort((a, b) => a.patron.hace - b.patron.hace);
     const rb = D.filter(x => x.sel && x.sel.rotura_b && !x.sel.descartada && x.tendM === 'alcista' && x.tendS === 'alcista'
       && (x.sel.rotura_b.estado === 'activa' || (x.sel.rotura_b.B - x.cierre) / x.cierre <= 0.03))
-      .sort((a, b) => (b.sel.rotura_b.estado === 'activa') - (a.sel.rotura_b.estado === 'activa') || (a.sel.rotura_b.B / a.cierre) - (b.sel.rotura_b.B / b.cierre));
+      .sort((a, b) => { const ea = a.sel.rotura_b.estado === 'activa', eb = b.sel.rotura_b.estado === 'activa', d = x => Math.abs(x.cierre / x.sel.rotura_b.B - 1);
+        return (eb - ea) || (((b.sel.entradas.find(e => e.tipo.startsWith('rotura B')) || {}).valida ? 1 : 0) - ((a.sel.entradas.find(e => e.tipo.startsWith('rotura B')) || {}).valida ? 1 : 0)) || d(a) - d(b); });
     $('nRB').textContent = `(${rb.length})`; $('rb').innerHTML = tablaRB(rb);
     $('nPat').textContent = `(${pat.length})`; $('pat').innerHTML = tablaPatron(pat);
     $('ent').innerHTML = tablaEntradas(ent); $('vig').innerHTML = tablaVigilar(vig);
