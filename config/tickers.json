@@ -350,6 +350,8 @@
   {"symbol": "LEN", "nombre": "Lennar", "mercado": "USA", "divisa": "USD", "indices": ["S&P 500"]},
   {"symbol": "LII", "nombre": "Lennox International", "mercado": "USA", "divisa": "USD", "indices": ["S&P 500"]},
   {"symbol": "LIN", "nombre": "Linde plc", "mercado": "USA", "divisa": "USD", "indices": ["S&P 500", "Nasdaq 100"]},
+  {"symbol": "ANT", "nombre": "Anthropic", "mercado": "USA", "divisa": "USD", "indices": ["Nasdaq 100", "Seguimiento"], "completo": true, "reciente": true},
+  {"symbol": "XPEV", "nombre": "XPeng (ADR)", "mercado": "USA", "divisa": "USD", "indices": ["Seguimiento"], "completo": true},
   {"symbol": "LYV", "nombre": "Live Nation Entertainment", "mercado": "USA", "divisa": "USD", "indices": ["S&P 500"]},
   {"symbol": "LMT", "nombre": "Lockheed Martin", "mercado": "USA", "divisa": "USD", "indices": ["S&P 500"]},
   {"symbol": "L", "nombre": "Loews Corporation", "mercado": "USA", "divisa": "USD", "indices": ["S&P 500"]},
