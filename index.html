@@ -1270,7 +1270,7 @@
 
   // ---------- buscador de valores
   // ---------- índices: cada grupo por separado (un valor puede estar en varios)
-  const GRUPOS = ['Índices', 'IBEX 35', 'Mercado Continuo', 'Dow Jones', 'Nasdaq 100', 'S&P 500', 'Todos'];
+  const GRUPOS = ['Índices', 'Seguimiento', 'IBEX 35', 'Mercado Continuo', 'Dow Jones', 'Nasdaq 100', 'S&P 500', 'Todos'];
   function enGrupo(g = st.grupo) { return st.lista.filter(x => !g || g === 'Todos' || (x.indices || []).includes(g)); }
   function pintarGrupos() {
     $('grupos').innerHTML = GRUPOS.filter(g => enGrupo(g).length).map(g =>
