@@ -237,15 +237,16 @@ def seguimiento() -> set:
     return out
 
 
-def actualizar(symbol: str, yahoo: str = None, completo: bool = True) -> None:
+def actualizar(symbol: str, yahoo: str = None, completo: bool = True, minimo: int = 50) -> None:
     """symbol = carpeta en data/ (y nombre en el graficador); yahoo = ticker real si es distinto
     (índices y futuros: IBEX35 -> ^IBEX, ES -> ES=F).
     completo = False: solo diario/semanal/mensual de Yahoo (resto del universo; así el repositorio no se llena
-    y no se gasta el cupo gratuito de Tiingo, 500 valores al mes)."""
+    y no se gasta el cupo gratuito de Tiingo, 500 valores al mes).
+    minimo = barras diarias exigidas; 5 en los valores marcados «reciente» (recién salidos a bolsa, p. ej. ANT)."""
     ys = yahoo or symbol
     if not completo:
         diario = limpiar(sin_zona(PROVEEDOR(ys, "1d")))
-        if len(diario) < 50:
+        if len(diario) < minimo:
             raise RuntimeError(f"{symbol}: datos diarios insuficientes ({len(diario)} barras)")
         diario.index = diario.index.normalize()
         guardar(symbol, "1d", a_barras(diario, False))
@@ -257,7 +258,7 @@ def actualizar(symbol: str, yahoo: str = None, completo: bool = True) -> None:
         diario = diario_usa(ys)
     else:
         diario = limpiar(sin_zona(PROVEEDOR(ys, "1d")))
-    if len(diario) < 50:
+    if len(diario) < minimo:
         raise RuntimeError(f"{symbol}: datos diarios insuficientes ({len(diario)} barras)")
     diario.index = diario.index.normalize()
 
@@ -317,12 +318,13 @@ def main() -> int:
     yahoo = {t["symbol"]: t.get("yahoo") for t in lista}
     extra = seguimiento()
     completo = {t["symbol"]: bool(t.get("completo")) or t["symbol"] in extra for t in lista}
+    minimo = {t["symbol"]: 5 for t in lista if t.get("reciente")}
     simbolos = sys.argv[1:] or [t["symbol"] for t in lista]
     print(f"Universo: {len(simbolos)} valores, {sum(completo.get(s, True) for s in simbolos)} con intradía")
     errores = 0
     for s in simbolos:
         try:
-            actualizar(s, yahoo.get(s), completo.get(s, True))
+            actualizar(s, yahoo.get(s), completo.get(s, True), minimo.get(s, 50))
         except Exception as e:  # un valor que falla no para al resto
             if "insuficientes" in str(e) or not completo.get(s, True):  # salida reciente o valor sin seguimiento: aviso, no fallo
                 print(f"AVISO {s}: {e}", file=sys.stderr)
